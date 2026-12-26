@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新設法人 新着アラート｜新しく設立された会社を毎日自動更新・都道府県別</title>
+<link rel="canonical" href="{{SITE}}/">
+<meta name="description" content="全国で新しく設立された会社（株式会社・合同会社など）を、都道府県・市区町村・推定業種で絞り込み。国税庁の公開データから毎日自動更新。県別CSVも無料でダウンロードできます。">
+<meta property="og:title" content="新設法人 新着アラート"><meta property="og:type" content="website"><meta property="og:url" content="{{SITE}}/">
+<style>
+:root{--bg:#fcfcfc;--card:#fff;--tx:#1f1f1f;--tx2:#6b6b6b;--ln:#e3e3e3;--ac:#257de0;--new:#00b894;--warn:#b45309}
+@media (prefers-color-scheme:dark){:root{--bg:#191919;--card:#222;--tx:#efefef;--tx2:#9c9c9c;--ln:#3a3a3a;--ac:#338ced;--new:#00a888;--warn:#f2a600}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif;background:var(--bg);color:var(--tx);line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:20px 14px 60px}h1{font-size:22px;margin:0}
+.sub{color:var(--tx2);font-size:13px;margin:4px 0 16px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px;position:sticky;top:0;z-index:2}
+.filters label{font-size:12px;color:var(--tx2);display:flex;flex-direction:column;gap:2px}
+select,input[type=text]{font:inherit;padding:6px 8px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--tx);min-width:130px}
+.chk{flex-direction:row!important;align-items:center;gap:6px!important;align-self:end;font-size:14px!important;color:var(--tx)!important}
+.count{margin:14px 2px 6px;font-size:14px;color:var(--tx2)}
+.item{background:var(--card);border:1px solid var(--ln);border-radius:10px;padding:12px 14px;margin:10px 0}
+.item a{color:var(--tx);text-decoration:none;font-weight:600;font-size:16px}.item a:hover{color:var(--ac);text-decoration:underline}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--tx2);margin-top:6px}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;margin-right:6px;vertical-align:2px}
+.b-new{background:var(--new);color:#fff}.b-cat{border:1px solid var(--ac);color:var(--ac)}.b-due{border:1px solid var(--warn);color:var(--warn)}
+.cta{background:var(--card);border:1px solid var(--ac);border-radius:10px;padding:14px;margin:18px 0;font-size:14px}.cta b{color:var(--ac)}.cta a{color:var(--ac)}
+.prefs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:10px 0 18px}.prefs a{display:flex;justify-content:space-between;gap:4px;padding:6px 9px;border:1px solid var(--ln);border-radius:8px;background:var(--card);color:var(--tx);text-decoration:none;font-size:14px}.prefs a:hover{border-color:var(--ac)}.prefs small{color:var(--tx2)}
+footer{font-size:12px;color:var(--tx2);margin-top:30px}footer a{color:var(--tx2)}
+</style>
+<body><main>
+<h1>新設法人 新着アラート</h1>
+<p class="sub">直近{{DAYS}}日に新しく法人番号が指定された会社 {{TOTAL}}社（最新公表日 {{LATEST}} の新着 {{NNEW}}社）。毎日自動更新。最終更新：{{UPDATED}}</p>
+<h2 style="font-size:15px;margin:0">都道府県別のページ</h2>
+<nav class="prefs"><!--PREFLINKS--></nav>
+<div class="filters">
+<label>都道府県<select id="pref"><option value="">すべて</option></select></label>
+<label>市区町村<input type="text" id="city" placeholder="例：岐阜市、港区"></label>
+<label>種別<select id="kind"><option value="">すべて</option><option>株式会社</option><option>合同会社</option><option>その他の法人</option></select></label>
+<label>推定業種<select id="ind"><option value="">すべて</option></select></label>
+<label>社名キーワード<input type="text" id="kw" placeholder="例：建設、テック"></label>
+<label class="chk"><input type="checkbox" id="onlynew">最新公表日のみ</label>
+</div>
+<div class="count" id="count"></div>
+<div id="list"></div>
+<div class="cta" id="cta"></div>
+<footer>出典：<a href="https://www.houjin-bangou.nta.go.jp/" rel="nofollow">国税庁法人番号公表サイト（国税庁）</a>（https://www.houjin-bangou.nta.go.jp/）の差分データをもとに sirabe.jp 作成。推定業種は社名からの自動推定で、正確ではありません。本サイトは国税庁とは関係のない非公式サイトです。<br>「法人番号指定日」は設立登記から数日後になるのが一般的です。<br>姉妹サイト：<a href="https://hojokin.sirabe.jp/">補助金 新着アラート</a>／<a href="https://nyusatsu.sirabe.jp/">入札情報 新着アラート</a></footer>
+</main>
+<script>
+const DATA=/*DATA*/[];
+const INDS=/*INDS*/[];
+const PREFS=["北海道","青森県","岩手県","宮城県","秋田県","山形県","福島県","茨城県","栃木県","群馬県","埼玉県","千葉県","東京都","神奈川県","新潟県","富山県","石川県","福井県","山梨県","長野県","岐阜県","静岡県","愛知県","三重県","滋賀県","京都府","大阪府","兵庫県","奈良県","和歌山県","鳥取県","島根県","岡山県","広島県","山口県","徳島県","香川県","愛媛県","高知県","福岡県","佐賀県","長崎県","熊本県","大分県","宮崎県","鹿児島県","沖縄県"];
+const SLUG=["hokkaido","aomori","iwate","miyagi","akita","yamagata","fukushima","ibaraki","tochigi","gunma","saitama","chiba","tokyo","kanagawa","niigata","toyama","ishikawa","fukui","yamanashi","nagano","gifu","shizuoka","aichi","mie","shiga","kyoto","osaka","hyogo","nara","wakayama","tottori","shimane","okayama","hiroshima","yamaguchi","tokushima","kagawa","ehime","kochi","fukuoka","saga","nagasaki","kumamoto","oita","miyazaki","kagoshima","okinawa"];
+const $=s=>document.querySelector(s);
+PREFS.forEach(p=>$("#pref").insertAdjacentHTML("beforeend",`<option>${p}</option>`));
+INDS.forEach(p=>$("#ind").insertAdjacentHTML("beforeend",`<option>${p}</option>`));
+const q=new URLSearchParams(location.search);if(q.get("pref"))$("#pref").value=q.get("pref");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function render(){
+ const pref=$("#pref").value,city=$("#city").value.trim(),kind=$("#kind").value,ind=$("#ind").value,kw=$("#kw").value.trim(),on=$("#onlynew").checked;
+ let r=DATA.filter(d=>(!pref||d.p===pref)&&(!city||d.c.includes(city))&&(!kind||d.k===kind)&&(!ind||d.i===ind)&&(!kw||d.t.includes(kw))&&(!on||d.n));
+ $("#count").textContent=`${r.length}社（うち最新公表日 ${r.filter(d=>d.n).length}社）`;
+ $("#list").innerHTML=r.slice(0,300).map(d=>`<div class="item">${d.n?'<span class="badge b-new">新着</span>':''}<span class="badge b-cat">${esc(d.i)}</span><b>${esc(d.t)}</b>
+ <div class="meta"><span>${esc(d.k)}</span><span>${esc(d.p)} ${esc(d.c)}</span><span>指定 ${esc(d.d)}</span></div></div>`).join("")+(r.length>300?`<p>ほか${r.length-300}社。条件を絞ってください。</p>`:'')||'<p>条件に合う会社は見つかりませんでした。</p>';
+ const i=PREFS.indexOf(pref);
+ $("#cta").innerHTML=`<b>${esc(pref||"あなたの地域")}の新設法人を毎日受け取る</b><br>${i>=0?`無料：<a href="csv/${SLUG[i]}.csv">直近7日分のCSV</a>　／　<a href="rss/${encodeURIComponent(pref)}.xml">RSS</a>　／　`:''}有料版（準備中）：市区町村・業種を登録すると、該当する新設法人を毎朝メール＋CSVでお届けします。`;
+ const u=new URL(location);pref?u.searchParams.set("pref",pref):u.searchParams.delete("pref");history.replaceState(null,"",u);
+}
+["#pref","#city","#kind","#ind","#kw","#onlynew"].forEach(s=>$(s).addEventListener("input",render));render();
+</script></body></html>
