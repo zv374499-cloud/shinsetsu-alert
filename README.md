@@ -7,7 +7,7 @@
 - `shinsetsu_alert_20261221_Ver002.py` … 取得・新設判定・サイト生成（標準ライブラリのみ）
 - `template_20261221_Ver002.html` / `template_pref_20261221_Ver002.html` … 一覧ページ／都道府県ページのひな形
 - `data/companies.json` … 取得済みデータ（1社1行。法人番号指定日から35日で削除。環境変数 `KEEP_DAYS` で変更）
-- `.github/workflows/daily_20261221_Ver001.yml` … 平日18:30(JST)に実行し GitHub Pages へ公開。手動実行時は取得本数（1本=1日分）を指定可
+- `.github/workflows/daily_20261227_Ver002.yml` … 平日18:30(JST)に実行し GitHub Pages へ公開。手動実行時は取得本数（1本=1日分）を指定可
 
 ローカル実行: `python3 shinsetsu_alert_20261221_Ver002.py`（`--mock` で架空データ、`--csv FILE.csv` で手元の差分CSV）
 
@@ -18,3 +18,7 @@
 ## 失敗通知
 取得エラー・取得0本があると、ラベル `update-failure` の Issue を立てて持ち主にメンションします。次に正常に終わった実行で自動的に閉じます。
 実行結果の集計は `site/status.json`（公開）にも出力しています。
+
+## アクセス計測
+公開の直前に `add_analytics_20261227_Ver001.py` が全ページへ Cloudflare Web Analytics のタグとフッターの説明文を入れます（Cookie不使用）。
+トークンはファイル先頭の `TOKEN`。sirabe.jp の全サブドメインで共通です。空にすると計測を止められます。
