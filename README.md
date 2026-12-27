@@ -7,7 +7,7 @@
 - `shinsetsu_alert_20261221_Ver002.py` … 取得・新設判定・サイト生成（標準ライブラリのみ）
 - `template_20261221_Ver002.html` / `template_pref_20261221_Ver002.html` … 一覧ページ／都道府県ページのひな形
 - `data/companies.json` … 取得済みデータ（1社1行。法人番号指定日から35日で削除。環境変数 `KEEP_DAYS` で変更）
-- `.github/workflows/daily_20261227_Ver002.yml` … 平日18:30(JST)に実行し GitHub Pages へ公開。手動実行時は取得本数（1本=1日分）を指定可
+- `.github/workflows/daily_20261227_Ver003.yml` … 平日18:30(JST)に実行し GitHub Pages へ公開。手動実行時は取得本数（1本=1日分）を指定可
 
 ローカル実行: `python3 shinsetsu_alert_20261221_Ver002.py`（`--mock` で架空データ、`--csv FILE.csv` で手元の差分CSV）
 
@@ -18,6 +18,11 @@
 ## 失敗通知
 取得エラー・取得0本があると、ラベル `update-failure` の Issue を立てて持ち主にメンションします。次に正常に終わった実行で自動的に閉じます。
 実行結果の集計は `site/status.json`（公開）にも出力しています。
+
+## Xへの自動投稿
+サイト公開のあと `post_x_20261227_Ver001.py` が、最新公表日の新設法人の件数と多い地域を1件投稿します（会社名は載せません）。
+Secrets の `X_CLIENT_ID` / `X_CLIENT_SECRET` / `X_REFRESH_TOKEN` を登録するまでは何もしません。
+投稿済みの公表日は `data/x_posted.json` に残し、祝日や手動の再実行で同じ内容を二度投稿しないようにしています。
 
 ## アクセス計測
 公開の直前に `add_analytics_20261227_Ver001.py` が全ページへ Cloudflare Web Analytics のタグとフッターの説明文を入れます（Cookie不使用）。
