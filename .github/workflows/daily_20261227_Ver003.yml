@@ -47,11 +47,29 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
+      - name: Xに新設法人の件数を投稿（キー未設定なら何もしない。同じ公表日は二度投稿しない）
+        id: x
+        continue-on-error: true
+        env:
+          X_CLIENT_ID: ${{ secrets.X_CLIENT_ID }}
+          X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
+          X_REFRESH_TOKEN: ${{ secrets.X_REFRESH_TOKEN }}
+          X_WITH_URL: ${{ vars.X_WITH_URL }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://shinsetsu.sirabe.jp' }}
+        run: python3 post_x_20261227_Ver001.py
+      - name: Xのトークン（使うたびに新しくなる。暗号化済み）と投稿済みの公表日を保存
+        if: always()
+        run: |
+          for f in data/x_token.enc data/x_posted.json; do [ ! -f "$f" ] || git add "$f"; done
+          git diff --cached --quiet || { git commit -m "x: トークン・投稿済み日の更新"; git pull --rebase -q && git push; }
       - name: 取得の健全性チェック
+        env:
+          X_OUTCOME: ${{ steps.x.outcome }}
         run: |
           python3 - <<'PY'
           import json, os, sys
           w = json.load(open("site/status.json", encoding="utf-8"))["warnings"]
+          if os.environ["X_OUTCOME"] == "failure": w.append("Xへの投稿に失敗しました（ログを確認）")
           for x in w: print("::error::" + x)
           open(os.environ["RUNNER_TEMP"] + "/warnings.txt", "w", encoding="utf-8").write("".join(f"- {x}\n" for x in w))
           sys.exit(1 if w else 0)
